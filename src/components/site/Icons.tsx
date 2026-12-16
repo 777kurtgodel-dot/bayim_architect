@@ -48,6 +48,15 @@ export const ServiceIcon = ({ name, className, size = 40 }: P & { name?: string 
           <path d="M8 6l4-3 4 3" />
         </svg>
       )
+    case 'interior':
+      return (
+        <svg {...p}>
+          <path d="M5 12V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3" />
+          <path d="M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v4H3z" />
+          <path d="M5 17v2M19 17v2" />
+          <path d="M12 3v1.5" />
+        </svg>
+      )
     case 'pipes':
       return (
         <svg {...p}>

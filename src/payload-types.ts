@@ -68,12 +68,10 @@ export interface Config {
   blocks: {};
   collections: {
     leads: Lead;
-    'lead-files': LeadFile;
     projects: Project;
     services: Service;
     team: Team;
     testimonials: Testimonial;
-    faq: Faq;
     'project-types': ProjectType;
     media: Media;
     users: User;
@@ -85,12 +83,10 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     leads: LeadsSelect<false> | LeadsSelect<true>;
-    'lead-files': LeadFilesSelect<false> | LeadFilesSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     team: TeamSelect<false> | TeamSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
-    faq: FaqSelect<false> | FaqSelect<true>;
     'project-types': ProjectTypesSelect<false> | ProjectTypesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -155,12 +151,7 @@ export interface Lead {
   assignee?: (number | null) | User;
   name: string;
   phone: string;
-  email?: string | null;
-  service?: (number | null) | Service;
-  region?: string | null;
-  stage?: ('idea' | 'land' | 'project' | 'construction' | 'built') | null;
   message?: string | null;
-  files?: (number | LeadFile)[] | null;
   /**
    * Видны только сотрудникам: договорённости, суммы, дата следующего звонка
    */
@@ -210,174 +201,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Каждая услуга получает свою страницу на сайте с формой заявки.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "services".
- */
-export interface Service {
-  id: number;
-  title: string;
-  shortTitle?: string | null;
-  excerpt: string;
-  icon?: ('blueprint' | 'crane' | 'house' | 'docs' | 'concrete' | 'pipes') | null;
-  cover?: (number | null) | Media;
-  intro?: string | null;
-  forWhom?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  included?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  steps?:
-    | {
-        title: string;
-        text?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  inputs?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  results?:
-    | {
-        text: string;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Например: «Стоимость рассчитывается индивидуально после изучения участка»
-   */
-  priceNote?: string | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  ctaType: 'discuss' | 'estimate' | 'calculate' | 'consult';
-  ctaText?: string | null;
-  allowFiles?: boolean | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  /**
-   * Заполняется автоматически из названия. Латиница, цифры и дефисы.
-   */
-  slug?: string | null;
-  /**
-   * Чем меньше число, тем выше в списке
-   */
-  order?: number | null;
-  showOnHome?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Фотографии объектов, визуализации, планировки. Загружайте JPG/PNG/WebP до 25 МБ — сайт сам сожмёт их и нарежет нужные размеры. Можно загружать сразу много файлов.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  /**
-   * Что на фото. Нужно для Google и незрячих посетителей. Например: «Фасад частного дома в Чолпон-Ате»
-   */
-  alt?: string | null;
-  caption?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  sizes?: {
-    thumb?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    card?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * Планы участков, чертежи и фото, которые клиенты приложили к заявкам. Не видны посетителям сайта.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lead-files".
- */
-export interface LeadFile {
-  id: number;
-  note?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * Портфолио: реализованные и проектируемые объекты. «Сохранить черновик» — проект не виден посетителям, «Опубликовать» — появится на сайте. Кнопка «Предпросмотр» покажет страницу до публикации.
+ * Портфолио: реализованные объекты. «Сохранить черновик» — проект не виден посетителям, «Опубликовать» — появится на сайте. Кнопка «Предпросмотр» покажет страницу до публикации.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -387,7 +211,6 @@ export interface Project {
   title: string;
   excerpt?: string | null;
   cover: number | Media;
-  status: 'completed' | 'construction' | 'design' | 'concept';
   projectType?: (number | null) | ProjectType;
   services?: (number | Service)[] | null;
   location?: string | null;
@@ -396,7 +219,7 @@ export interface Project {
   area?: string | null;
   floors?: string | null;
   /**
-   * Например: «Участок — 8 соток», «Конструктив — монолитный каркас»
+   * Показываются в боковой панели страницы проекта. Например: «Участок — 8 соток».
    */
   facts?:
     | {
@@ -462,6 +285,65 @@ export interface Project {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Фотографии объектов, визуализации, планировки. Загружайте JPG/PNG/WebP до 25 МБ — сайт сам сожмёт их и нарежет нужные размеры. Можно загружать сразу много файлов.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Что на фото. Нужно для Google и незрячих посетителей. Например: «Фасад частного дома в Чолпон-Ате»
+   */
+  alt?: string | null;
+  caption?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
  * Используются для фильтра в портфолио: частный дом, коммерческий объект, гостевой дом и т.д.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -478,6 +360,92 @@ export interface ProjectType {
    * Чем меньше число, тем выше в списке
    */
   order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Каждая услуга получает свою страницу на сайте с формой заявки.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services".
+ */
+export interface Service {
+  id: number;
+  title: string;
+  shortTitle?: string | null;
+  excerpt: string;
+  icon?: ('blueprint' | 'crane' | 'house' | 'interior' | 'docs' | 'concrete' | 'pipes') | null;
+  cover?: (number | null) | Media;
+  intro?: string | null;
+  forWhom?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  included?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  steps?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  inputs?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  results?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Например: «Стоимость рассчитывается индивидуально после изучения участка»
+   */
+  priceNote?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  ctaType: 'discuss' | 'estimate' | 'calculate' | 'consult';
+  ctaText?: string | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Заполняется автоматически из названия. Латиница, цифры и дефисы.
+   */
+  slug?: string | null;
+  /**
+   * Чем меньше число, тем выше в списке
+   */
+  order?: number | null;
+  showOnHome?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -499,7 +467,6 @@ export interface Team {
    * Каждый пункт с новой строки, лучше 2–4 коротких пункта. На сайте показываются списком.
    */
   responsibilities?: string | null;
-  experience?: string | null;
   /**
    * Одно-два предложения. Показывается на странице «Специалисты».
    */
@@ -535,23 +502,6 @@ export interface Testimonial {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faq".
- */
-export interface Faq {
-  id: number;
-  question: string;
-  answer: string;
-  category?: ('general' | 'design' | 'construction' | 'documents' | 'pricing' | 'consultation') | null;
-  /**
-   * Чем меньше число, тем выше в списке
-   */
-  order?: number | null;
-  showOnHome?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -579,10 +529,6 @@ export interface PayloadLockedDocument {
         value: number | Lead;
       } | null)
     | ({
-        relationTo: 'lead-files';
-        value: number | LeadFile;
-      } | null)
-    | ({
         relationTo: 'projects';
         value: number | Project;
       } | null)
@@ -597,10 +543,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'testimonials';
         value: number | Testimonial;
-      } | null)
-    | ({
-        relationTo: 'faq';
-        value: number | Faq;
       } | null)
     | ({
         relationTo: 'project-types';
@@ -665,12 +607,7 @@ export interface LeadsSelect<T extends boolean = true> {
   assignee?: T;
   name?: T;
   phone?: T;
-  email?: T;
-  service?: T;
-  region?: T;
-  stage?: T;
   message?: T;
-  files?: T;
   notes?: T;
   meta?:
     | T
@@ -690,31 +627,12 @@ export interface LeadsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lead-files_select".
- */
-export interface LeadFilesSelect<T extends boolean = true> {
-  note?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects_select".
  */
 export interface ProjectsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
   cover?: T;
-  status?: T;
   projectType?: T;
   services?: T;
   location?: T;
@@ -807,7 +725,6 @@ export interface ServicesSelect<T extends boolean = true> {
   content?: T;
   ctaType?: T;
   ctaText?: T;
-  allowFiles?: T;
   meta?:
     | T
     | {
@@ -830,7 +747,6 @@ export interface TeamSelect<T extends boolean = true> {
   position?: T;
   photo?: T;
   responsibilities?: T;
-  experience?: T;
   bio?: T;
   order?: T;
   visible?: T;
@@ -849,19 +765,6 @@ export interface TestimonialsSelect<T extends boolean = true> {
   project?: T;
   order?: T;
   visible?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "faq_select".
- */
-export interface FaqSelect<T extends boolean = true> {
-  question?: T;
-  answer?: T;
-  category?: T;
-  order?: T;
-  showOnHome?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1047,7 +950,6 @@ export interface HomePage {
     specialists?: boolean | null;
     process?: boolean | null;
     testimonials?: boolean | null;
-    faq?: boolean | null;
   };
   meta?: {
     title?: string | null;
@@ -1110,13 +1012,14 @@ export interface AboutPage {
   createdAt?: string | null;
 }
 /**
- * Этапы также показываются на главной странице.
+ * Раздел пока скрыт с сайта. Чтобы вернуть его в меню и на главную, включите «Показывать раздел на сайте».
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "process-page".
  */
 export interface ProcessPage {
   id: number;
+  enabled?: boolean | null;
   title: string;
   lead?: string | null;
   steps?:
@@ -1279,7 +1182,6 @@ export interface HomePageSelect<T extends boolean = true> {
         specialists?: T;
         process?: T;
         testimonials?: T;
-        faq?: T;
       };
   meta?:
     | T
@@ -1326,6 +1228,7 @@ export interface AboutPageSelect<T extends boolean = true> {
  * via the `definition` "process-page_select".
  */
 export interface ProcessPageSelect<T extends boolean = true> {
+  enabled?: T;
   title?: T;
   lead?: T;
   steps?:

@@ -9,8 +9,6 @@ import { buildConfig, type Plugin } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Faq } from './collections/Faq'
-import { LeadFiles } from './collections/LeadFiles'
 import { Leads } from './collections/Leads'
 import { Media } from './collections/Media'
 import { Projects } from './collections/Projects'
@@ -62,7 +60,6 @@ if (process.env.S3_BUCKET) {
     s3Storage({
       collections: {
         media: { prefix: 'media' },
-        'lead-files': { prefix: 'lead-files', signedDownloads: { shouldUseSignedURL: () => true } },
       },
       bucket: process.env.S3_BUCKET,
       config: {
@@ -114,7 +111,7 @@ export default buildConfig({
     defaultLocale: 'ru',
     fallback: true,
   },
-  collections: [Leads, LeadFiles, Projects, Services, Team, Testimonials, Faq, ProjectTypes, Media, Users],
+  collections: [Leads, Projects, Services, Team, Testimonials, ProjectTypes, Media, Users],
   globals: [HomePage, AboutPage, ProcessPage, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

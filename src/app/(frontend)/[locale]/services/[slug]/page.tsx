@@ -155,9 +155,6 @@ export default async function ServicePage({ params }: Params) {
         text={service.ctaText}
         dict={dict}
         locale={locale}
-        services={services}
-        defaultService={service.id}
-        allowFiles={service.allowFiles !== false}
         formType={`service:${service.slug}`}
         submitLabel={label}
         whatsappHref={wa}

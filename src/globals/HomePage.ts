@@ -94,7 +94,6 @@ export const HomePage: GlobalConfig = {
                 { name: 'specialists', label: 'Специалисты', type: 'checkbox', defaultValue: true },
                 { name: 'process', label: 'Этапы работы', type: 'checkbox', defaultValue: true },
                 { name: 'testimonials', label: 'Отзывы', type: 'checkbox', defaultValue: true },
-                { name: 'faq', label: 'Вопросы и ответы', type: 'checkbox', defaultValue: true },
               ],
             },
           ],

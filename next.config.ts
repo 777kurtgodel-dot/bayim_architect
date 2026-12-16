@@ -9,10 +9,6 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
-  experimental: {
-    // Форма заявки принимает файлы (чертежи, планы участка) — до 5 файлов по 15 МБ
-    serverActions: { bodySizeLimit: '80mb' },
-  },
   async redirects() {
     return [
       { source: '/', destination: '/ru', permanent: false },

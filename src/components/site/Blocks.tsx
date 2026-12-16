@@ -3,7 +3,7 @@ import React from 'react'
 import { RichText as LexicalRichText } from '@payloadcms/richtext-lexical/react'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { Dictionary, Locale } from '@/lib/i18n'
-import type { Faq, Project, Service, Testimonial } from '@/payload-types'
+import type { Project, Service, Testimonial } from '@/payload-types'
 import { ArrowIcon, PhoneIcon, ServiceIcon, WhatsAppIcon } from './Icons'
 import { Img } from './Img'
 import { LeadForm } from './LeadForm'
@@ -11,7 +11,7 @@ import { LeadForm } from './LeadForm'
 /** Данные проекта, достаточные для карточки (список грузится без галерей) */
 export type ProjectCardData = Pick<
   Project,
-  'id' | 'title' | 'slug' | 'excerpt' | 'cover' | 'status' | 'projectType' | 'services' | 'location' | 'showLocation' | 'year' | 'featured'
+  'id' | 'title' | 'slug' | 'excerpt' | 'cover' | 'projectType' | 'services' | 'location' | 'showLocation' | 'year' | 'featured'
 >
 
 export const SectionHead = ({
@@ -106,12 +106,14 @@ export const ProjectCard = ({
           priority={priority}
           sizes={large ? '(max-width: 640px) 100vw, (max-width: 1000px) 100vw, 50vw' : '(max-width: 640px) 100vw, (max-width: 1000px) 50vw, 25vw'}
         />
-        <span className={`status-badge status-badge--${project.status}`}>{dict.projects.status[project.status]}</span>
       </div>
       <div className="project-card__body">
         {meta && <p className="project-card__meta">{meta}</p>}
         <h3>{project.title}</h3>
         {project.excerpt && <p className="project-card__excerpt">{project.excerpt}</p>}
+        <span className="link-arrow">
+          {dict.projects.open} <ArrowIcon />
+        </span>
       </div>
     </Link>
   )
@@ -138,29 +140,6 @@ export const Steps = ({
   </ol>
 )
 
-export const FaqList = ({ items }: { items: Faq[] }) => (
-  <div className="faq-list">
-    {items.map((f) => (
-      <details key={f.id} className="faq-item">
-        <summary>
-          <span>{f.question}</span>
-          <span className="faq-item__toggle" aria-hidden>
-            +
-          </span>
-        </summary>
-        <div className="faq-item__answer">
-          {f.answer
-            .split(/\n+/)
-            .filter(Boolean)
-            .map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-        </div>
-      </details>
-    ))}
-  </div>
-)
-
 export const Testimonials = ({ items }: { items: Testimonial[] }) => (
   <div className="testimonials">
     {items.map((t) => (
@@ -180,9 +159,6 @@ export const CtaSection = ({
   text,
   dict,
   locale,
-  services,
-  defaultService,
-  allowFiles,
   formType,
   submitLabel,
   whatsappHref,
@@ -194,9 +170,6 @@ export const CtaSection = ({
   text?: string | null
   dict: Dictionary
   locale: Locale
-  services: Pick<Service, 'id' | 'title'>[]
-  defaultService?: number
-  allowFiles?: boolean
   formType?: string
   submitLabel?: string
   whatsappHref: string
@@ -225,9 +198,6 @@ export const CtaSection = ({
         <LeadForm
           dict={dict}
           locale={locale}
-          services={services.map((s) => ({ id: s.id, title: s.title }))}
-          defaultService={defaultService}
-          allowFiles={allowFiles}
           formType={formType}
           submitLabel={submitLabel}
           whatsappHref={whatsappHref}

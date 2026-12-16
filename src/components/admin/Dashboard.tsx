@@ -15,7 +15,7 @@ const card: React.CSSProperties = {
 
 const Stat = ({ label, value, href, accent }: { label: string; value: number | string; href?: string; accent?: boolean }) => {
   const inner = (
-    <div style={{ ...card, borderLeft: accent ? '4px solid #B8965A' : card.border }}>
+    <div style={{ ...card, borderLeft: accent ? '4px solid #3EB08C' : card.border }}>
       <div style={{ fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>{value}</div>
       <div style={{ fontSize: 13, opacity: 0.7, marginTop: 6 }}>{label}</div>
     </div>
@@ -79,7 +79,7 @@ const Bars = ({ title, rows, empty }: { title: string; rows: { label: string; co
             <b>{r.count}</b>
           </div>
           <div style={{ height: 6, background: 'var(--theme-elevation-100)', borderRadius: 3, marginTop: 4 }}>
-            <div style={{ width: `${(r.count / max) * 100}%`, height: '100%', borderRadius: 3, background: '#004F42' }} />
+            <div style={{ width: `${(r.count / max) * 100}%`, height: '100%', borderRadius: 3, background: '#1D473E' }} />
           </div>
         </div>
       ))}
@@ -120,7 +120,7 @@ export async function Dashboard({ payload, user }: Props) {
   let leadsBlock: React.ReactNode = null
   if (canSeeLeads) {
     const notSpam = { status: { not_equals: 'spam' } }
-    const [newLeads, week, month, total, latest, byStatus, monthDocs, serviceList] = await Promise.all([
+    const [newLeads, week, month, total, latest, byStatus, monthDocs] = await Promise.all([
       payload.count({ collection: 'leads', where: { status: { equals: 'new' } } }),
       payload.count({ collection: 'leads', where: { and: [notSpam, { createdAt: { greater_than: weekAgo } }] } }),
       payload.count({ collection: 'leads', where: { and: [notSpam, { createdAt: { greater_than: monthAgo } }] } }),
@@ -138,17 +138,9 @@ export async function Dashboard({ payload, user }: Props) {
         depth: 0,
         limit: 2000,
         pagination: false,
-        select: { service: true, meta: true },
+        select: { meta: true },
       }),
-      payload.find({ collection: 'services', depth: 0, limit: 100, pagination: false, select: { title: true, shortTitle: true } }),
     ])
-    const serviceTitle = new Map(serviceList.docs.map((s) => [s.id, s.shortTitle || s.title]))
-    const byService = tally(
-      monthDocs.docs.map((l) => {
-        const id = typeof l.service === 'object' && l.service ? l.service.id : l.service
-        return (id && serviceTitle.get(id)) || 'Услуга не выбрана'
-      }),
-    )
     const bySource = tally(monthDocs.docs.map((l) => sourceOf(l.meta)))
     const maxStatus = Math.max(1, ...byStatus.map((s) => s.count))
     leadsBlock = (
@@ -167,13 +159,12 @@ export async function Dashboard({ payload, user }: Props) {
               <tbody>
                 {latest.docs.map((l) => {
                   const st = leadStatuses.find((s) => s.value === l.status)
-                  const service = typeof l.service === 'object' && l.service ? l.service.title : ''
                   return (
                     <tr key={l.id} style={{ borderTop: '1px solid var(--theme-elevation-100)' }}>
                       <td style={{ padding: '8px 4px', whiteSpace: 'nowrap', opacity: 0.7 }}>{fmt(l.createdAt)}</td>
                       <td style={{ padding: '8px 4px' }}>
                         <a href={`/admin/collections/leads/${l.id}`}>{l.name}</a>
-                        <div style={{ fontSize: 12, opacity: 0.65 }}>{[l.phone, service].filter(Boolean).join(' · ')}</div>
+                        <div style={{ fontSize: 12, opacity: 0.65 }}>{l.phone}</div>
                       </td>
                       <td style={{ padding: '8px 4px', whiteSpace: 'nowrap', fontSize: 13 }}>{st?.label}</td>
                     </tr>
@@ -200,7 +191,7 @@ export async function Dashboard({ payload, user }: Props) {
                       width: `${(s.count / maxStatus) * 100}%`,
                       height: '100%',
                       borderRadius: 3,
-                      background: s.value === 'won' ? '#B8965A' : '#004F42',
+                      background: s.value === 'won' ? '#3EB08C' : '#1D473E',
                     }}
                   />
                 </div>
@@ -209,7 +200,6 @@ export async function Dashboard({ payload, user }: Props) {
           </div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: 14, marginBottom: 28 }}>
-          <Bars title="Какие услуги запрашивают (30 дней)" rows={byService} empty="За 30 дней заявок не было." />
           <Bars title="Откуда приходят заявки (30 дней)" rows={bySource} empty="За 30 дней заявок не было." />
         </div>
       </>
@@ -228,10 +218,10 @@ export async function Dashboard({ payload, user }: Props) {
         </a>
       </p>
       {isEmptySite && (
-        <div style={{ ...card, borderLeft: '4px solid #B8965A', marginBottom: 24 }}>
+        <div style={{ ...card, borderLeft: '4px solid #3EB08C', marginBottom: 24 }}>
           <h4 style={{ margin: '0 0 6px' }}>Сайт пока пустой</h4>
           <p style={{ margin: '0 0 14px', opacity: 0.8, maxWidth: 720 }}>
-            Можно загрузить демо-контент из брифа: 6 услуг с описаниями, этапы работы, вопросы и ответы, 5 демонстрационных проектов с
+            Можно загрузить демо-контент из брифа: 6 услуг с описаниями, этапы работы, 5 демонстрационных проектов с
             чертежами-заглушками, 6 демо-специалистов с фото и 3 тестовые заявки. Всё демонстрационное помечено словом «Демо» или штампом на
             картинке — перед запуском замените это реальными материалами.
           </p>

@@ -8,14 +8,6 @@ export const leadStatuses = [
   { label: '🚫 Спам', value: 'spam' },
 ]
 
-export const projectStages = [
-  { label: 'Есть только идея', value: 'idea' },
-  { label: 'Есть участок', value: 'land' },
-  { label: 'Есть проект / чертежи', value: 'project' },
-  { label: 'Объект строится', value: 'construction' },
-  { label: 'Объект построен', value: 'built' },
-]
-
 /** Подпись варианта без эмодзи-префикса */
 export const labelOf = (list: { label: string; value: string }[], v?: string | null) =>
   list.find((x) => x.value === v)?.label.replace(/^[^\p{L}]+/u, '') || v || ''

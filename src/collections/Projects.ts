@@ -11,9 +11,9 @@ export const Projects: CollectionConfig = {
   admin: {
     useAsTitle: 'title',
     group: 'Контент',
-    defaultColumns: ['title', 'status', 'projectType', 'featured', '_status', 'updatedAt'],
+    defaultColumns: ['title', 'projectType', 'featured', '_status', 'updatedAt'],
     description:
-      'Портфолио: реализованные и проектируемые объекты. «Сохранить черновик» — проект не виден посетителям, «Опубликовать» — появится на сайте. Кнопка «Предпросмотр» покажет страницу до публикации.',
+      'Портфолио: реализованные объекты. «Сохранить черновик» — проект не виден посетителям, «Опубликовать» — появится на сайте. Кнопка «Предпросмотр» покажет страницу до публикации.',
     preview: (doc, { locale }) => (doc?.slug ? previewPath(`/${locale || 'ru'}/projects/${doc.slug}`) : null),
   },
   defaultSort: 'order',
@@ -43,21 +43,6 @@ export const Projects: CollectionConfig = {
             {
               type: 'row',
               fields: [
-                {
-                  name: 'status',
-                  label: 'Статус проекта',
-                  type: 'select',
-                  // Своё имя типа в БД: иначе оно совпадает со служебным статусом черновиков (_status)
-                  enumName: 'enum_projects_object_status',
-                  required: true,
-                  defaultValue: 'completed',
-                  options: [
-                    { label: 'Реализован', value: 'completed' },
-                    { label: 'Строится', value: 'construction' },
-                    { label: 'Проектируется', value: 'design' },
-                    { label: 'Концепция', value: 'concept' },
-                  ],
-                },
                 {
                   name: 'projectType',
                   label: 'Тип объекта',
@@ -103,7 +88,7 @@ export const Projects: CollectionConfig = {
               label: 'Другие характеристики',
               type: 'array',
               labels: { singular: 'Характеристика', plural: 'Характеристики' },
-              admin: { description: 'Например: «Участок — 8 соток», «Конструктив — монолитный каркас»' },
+              admin: { description: 'Показываются в боковой панели страницы проекта. Например: «Участок — 8 соток».' },
               fields: [
                 {
                   type: 'row',

@@ -1,5 +1,4 @@
 import type { Payload } from 'payload'
-import { labelOf, projectStages } from './leadOptions'
 import type { Lead } from '../payload-types'
 import { SERVER_URL } from './serverUrl'
 
@@ -14,29 +13,13 @@ export async function notifyAboutLead(payload: Payload, lead: Lead) {
   if (lead.status === 'spam') return
   const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
 
-  let serviceTitle = ''
-  if (lead.service) {
-    const id = typeof lead.service === 'object' ? lead.service.id : lead.service
-    try {
-      serviceTitle = (await payload.findByID({ collection: 'services', id, depth: 0 })).title
-    } catch {
-      /* услуга могла быть удалена */
-    }
-  }
-
   const base = SERVER_URL
   const adminUrl = `${base}/admin/collections/leads/${lead.id}`
-  const filesCount = Array.isArray(lead.files) ? lead.files.length : 0
   const source = [lead.meta?.utmSource, lead.meta?.utmCampaign].filter(Boolean).join(' / ')
   const lines: [string, string | null | undefined][] = [
     ['Имя', lead.name],
     ['Телефон', lead.phone],
-    ['Email', lead.email],
-    ['Услуга', serviceTitle],
-    ['Регион', lead.region],
-    ['Стадия', lead.stage ? labelOf(projectStages, lead.stage) : null],
     ['Задача', lead.message],
-    ['Файлы', filesCount ? `${filesCount} шт. (смотрите в админке)` : null],
     ['Внимание', lead.notes],
     ['Реклама', source || null],
     ['Страница', lead.meta?.page],
@@ -54,7 +37,7 @@ export async function notifyAboutLead(payload: Payload, lead: Lead) {
     tasks.push(
       payload.sendEmail({
         to: emails,
-        subject: `Новая заявка с сайта: ${lead.name}${serviceTitle ? ` — ${serviceTitle}` : ''}`,
+        subject: `Новая заявка с сайта: ${lead.name}`,
         html: `<h2 style="font-family:sans-serif">Новая заявка с сайта</h2>
 <table cellpadding="6" style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${filled
           .map(([k, v]) => `<tr><td style="color:#666">${k}</td><td><b>${escapeHtml(String(v))}</b></td></tr>`)
