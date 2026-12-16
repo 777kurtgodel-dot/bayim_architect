@@ -5,9 +5,9 @@ import { safeHttpUrl, telegramLink, telHref } from '@/lib/site'
 import type { Service, SiteSetting } from '@/payload-types'
 import { SocialIcon } from './Icons'
 
-type Props = { locale: Locale; dict: Dictionary; settings: SiteSetting; services: Service[]; logoUrl: string }
+type Props = { locale: Locale; dict: Dictionary; settings: SiteSetting; services: Service[]; logoUrl: string; showProcess: boolean }
 
-export function Footer({ locale, dict, settings, services, logoUrl }: Props) {
+export function Footer({ locale, dict, settings, services, logoUrl, showProcess }: Props) {
   const year = new Date().getFullYear()
   const mapLink = safeHttpUrl(settings.mapLink)
   const tg = telegramLink(settings.telegram)
@@ -51,12 +51,11 @@ export function Footer({ locale, dict, settings, services, logoUrl }: Props) {
             <li>
               <Link href={`/${locale}/specialists`}>{dict.nav.specialists}</Link>
             </li>
-            <li>
-              <Link href={`/${locale}/process`}>{dict.nav.process}</Link>
-            </li>
-            <li>
-              <Link href={`/${locale}/faq`}>{dict.nav.faq}</Link>
-            </li>
+            {showProcess && (
+              <li>
+                <Link href={`/${locale}/process`}>{dict.nav.process}</Link>
+              </li>
+            )}
             <li>
               <Link href={`/${locale}/contacts`}>{dict.nav.contacts}</Link>
             </li>

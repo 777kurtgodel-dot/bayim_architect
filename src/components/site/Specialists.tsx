@@ -40,7 +40,6 @@ export const SpecialistCard = ({ person, dict, full }: { person: Team; dict: Dic
       <div className="spec-card__head">
         <h3>{person.name}</h3>
         <p className="spec-card__pos">{person.position}</p>
-        {person.experience && <p className="spec-card__exp">{person.experience}</p>}
       </div>
       {duties.length > 0 && (
         <div className="spec-card__duties">

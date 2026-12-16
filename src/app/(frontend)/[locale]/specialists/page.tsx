@@ -3,7 +3,7 @@ import React from 'react'
 import { CtaSection, PageHero } from '@/components/site/Blocks'
 import { SpecialistsGrid } from '@/components/site/Specialists'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getServices, getSettings, getTeam } from '@/lib/payload'
+import { getSettings, getTeam } from '@/lib/payload'
 import { buildMetadata, telHref, whatsappHref } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale }> }
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function SpecialistsPage({ params }: Params) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [settings, services, team] = await Promise.all([getSettings(locale), getServices(locale), getTeam(locale)])
+  const [settings, team] = await Promise.all([getSettings(locale), getTeam(locale)])
   return (
     <>
       <PageHero eyebrow={settings.companyName || dict.nav.about} title={dict.specialists.title} lead={dict.specialists.lead} />
@@ -40,7 +40,6 @@ export default async function SpecialistsPage({ params }: Params) {
         title={dict.specialists.cta}
         dict={dict}
         locale={locale}
-        services={services}
         formType="specialists"
         whatsappHref={whatsappHref(settings)}
         phone={settings.phone}

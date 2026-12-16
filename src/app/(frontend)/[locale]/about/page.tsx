@@ -4,7 +4,7 @@ import { CtaSection, PageHero, RichText, SectionHead } from '@/components/site/B
 import { Img } from '@/components/site/Img'
 import { SpecialistsSection } from '@/components/site/Specialists'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getGlobal, getServices, getSettings, getTeam } from '@/lib/payload'
+import { getGlobal, getSettings, getTeam } from '@/lib/payload'
 import { buildMetadata, telHref, whatsappHref } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale }> }
@@ -26,9 +26,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function AboutPage({ params }: Params) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [settings, services, page, team] = await Promise.all([
+  const [settings, page, team] = await Promise.all([
     getSettings(locale),
-    getServices(locale),
     getGlobal('about-page', locale),
     getTeam(locale),
   ])
@@ -79,7 +78,6 @@ export default async function AboutPage({ params }: Params) {
         title={dict.cta.consult}
         dict={dict}
         locale={locale}
-        services={services}
         formType="about"
         whatsappHref={whatsappHref(settings)}
         phone={settings.phone}

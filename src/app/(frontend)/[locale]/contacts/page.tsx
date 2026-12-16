@@ -4,7 +4,7 @@ import { PageHero } from '@/components/site/Blocks'
 import { PhoneIcon, SocialIcon, WhatsAppIcon } from '@/components/site/Icons'
 import { LeadForm } from '@/components/site/LeadForm'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getServices, getSettings } from '@/lib/payload'
+import { getSettings } from '@/lib/payload'
 import { buildMetadata, is2gisLink, mapPoint, safeHttpUrl, telegramLink, telHref, whatsappHref, type MapPoint } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale }> }
@@ -36,7 +36,7 @@ const mapSrc = (locale: Locale, embed?: string | null, point?: MapPoint | null, 
 export default async function ContactsPage({ params }: Params) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [settings, services] = await Promise.all([getSettings(locale), getServices(locale)])
+  const settings = await getSettings(locale)
   const c = dict.contacts
   const wa = whatsappHref(settings, locale === 'ky' ? 'Саламатсызбы!' : 'Здравствуйте!')
   const tel = telHref(settings.phone)
@@ -144,7 +144,6 @@ export default async function ContactsPage({ params }: Params) {
             <LeadForm
               dict={dict}
               locale={locale}
-              services={services.map((s) => ({ id: s.id, title: s.title }))}
               formType="contacts"
               whatsappHref={wa}
             />

@@ -3,11 +3,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import { CtaSection, ProjectCard, RichText } from '@/components/site/Blocks'
-import { Gallery } from '@/components/site/Gallery'
+import { PlanGallery, ProjectCarousel } from '@/components/site/ProjectMedia'
 import { WhatsAppIcon } from '@/components/site/Icons'
-import { Img } from '@/components/site/Img'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getProject, getProjects, getServices, getSettings } from '@/lib/payload'
+import { getProject, getProjects, getSettings } from '@/lib/payload'
 import { buildMetadata, telHref, whatsappHref } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale; slug: string }> }
@@ -34,12 +33,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ProjectPage({ params }: Params) {
   const { locale, slug } = await params
   const dict = getDictionary(locale)
-  const [settings, project, projects, services] = await Promise.all([
-    getSettings(locale),
-    getProject(locale, slug),
-    getProjects(locale),
-    getServices(locale),
-  ])
+  const [settings, project, projects] = await Promise.all([getSettings(locale), getProject(locale, slug), getProjects(locale)])
   if (!project) notFound()
   const t = dict.projects
   const type = typeof project.projectType === 'object' && project.projectType ? project.projectType.title : null
@@ -48,15 +42,24 @@ export default async function ProjectPage({ params }: Params) {
     [t.type, type],
     [t.location, project.showLocation !== false ? project.location : null],
     [t.year, project.year],
-    [t.area, project.area ? `${project.area} м²` : null],
+    [t.area, project.area ? (/м²|м2/.test(project.area) ? project.area : `${project.area} м²`) : null],
     [t.floors, project.floors],
     ...(project.facts || []).map((f) => [f.label, f.value] as [string, string]),
   ]
+  const gallery = project.gallery || []
+  // Карусель: обложка и все фото/визуализации; планировки идут отдельным блоком «Фото планов»
+  const coverId = typeof project.cover === 'object' && project.cover ? project.cover.id : project.cover
+  const slides = [
+    ...(project.cover ? [{ id: 'cover', image: project.cover, kind: 'photo', caption: null }] : []),
+    ...gallery.filter((g) => g.kind !== 'plan' && (typeof g.image === 'object' ? g.image?.id : g.image) !== coverId),
+  ]
+  const plans = gallery.filter((g) => g.kind === 'plan')
   const others = projects.filter((p) => p.id !== project.id).slice(0, 3)
   const wa = whatsappHref(
     settings,
     `${locale === 'ky' ? 'Саламатсызбы! Ушундай долбоор кызыктырат:' : 'Здравствуйте! Интересует похожий проект:'} ${project.title}`,
   )
+  const media = { labels: t.media, kinds: t.kind }
 
   return (
     <>
@@ -65,20 +68,18 @@ export default async function ProjectPage({ params }: Params) {
           <nav className="breadcrumbs" aria-label="breadcrumbs">
             <Link href={`/${locale}/projects`}>{t.title}</Link>
           </nav>
-          <div className="project-hero__head">
-            <h1 className="page-title">{project.title}</h1>
-            <span className={`status-badge status-badge--${project.status} status-badge--static`}>{t.status[project.status]}</span>
-          </div>
+          <h1 className="page-title">{project.title}</h1>
           {project.excerpt && <p className="page-lead">{project.excerpt}</p>}
-          <div className="project-hero__media">
-            <Img media={project.cover} priority sizes="(max-width: 1340px) 100vw, 1280px" />
-          </div>
+        </div>
+        <div className="container container--wide">
+          <ProjectCarousel items={slides} {...media} />
         </div>
       </section>
 
       <section className="section section--tight">
         <div className="container project-layout">
-          <aside className="project-facts">
+          <aside className="project-facts glass">
+            <p className="project-facts__title">{t.about}</p>
             <dl>
               {facts
                 .filter(([, v]) => v)
@@ -89,7 +90,7 @@ export default async function ProjectPage({ params }: Params) {
                   </div>
                 ))}
               {projectServices.length > 0 && (
-                <div>
+                <div className="project-facts__services">
                   <dt>{t.servicesDone}</dt>
                   <dd>
                     {projectServices.map((s) =>
@@ -104,34 +105,41 @@ export default async function ProjectPage({ params }: Params) {
               )}
             </dl>
             <a href={wa} className="btn btn--primary btn--block" target="_blank" rel="noreferrer">
-              <WhatsAppIcon size={18} /> {dict.cta.discuss}
+              <WhatsAppIcon size={18} /> {t.similarShort}
             </a>
           </aside>
           <div className="project-story">
             {project.task && (
               <div className="story-block">
+                <span className="story-block__num">01</span>
                 <h2>{t.task}</h2>
                 <p>{project.task}</p>
               </div>
             )}
-            {project.solution && (
+            {(project.solution || (project.scope && project.scope.length > 0)) && (
               <div className="story-block">
+                <span className="story-block__num">02</span>
                 <h2>{t.solution}</h2>
-                <p>{project.solution}</p>
+                {project.solution && <p>{project.solution}</p>}
+                {project.scope && project.scope.length > 0 && (
+                  <ul className="check-list">
+                    {project.scope.map((s) => (
+                      <li key={s.id}>{s.text}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
-            {project.scope && project.scope.length > 0 && (
-              <div className="story-block">
-                <h2>{t.scope}</h2>
-                <ul className="check-list">
-                  {project.scope.map((s) => (
-                    <li key={s.id}>{s.text}</li>
-                  ))}
-                </ul>
+            {plans.length > 0 && (
+              <div className="story-block story-block--wide">
+                <span className="story-block__num">03</span>
+                <h2>{t.plans}</h2>
+                <PlanGallery items={plans} {...media} />
               </div>
             )}
             {project.result && (
-              <div className="story-block">
+              <div className="story-block story-block--result">
+                <span className="story-block__num">{plans.length > 0 ? '04' : '03'}</span>
                 <h2>{t.result}</h2>
                 <p>{project.result}</p>
               </div>
@@ -141,19 +149,8 @@ export default async function ProjectPage({ params }: Params) {
         </div>
       </section>
 
-      {project.gallery && project.gallery.length > 0 && (
-        <section className="section section--paper">
-          <div className="container">
-            <h2 className="section-title" style={{ marginBottom: 32 }}>
-              {t.gallery}
-            </h2>
-            <Gallery items={project.gallery} kinds={t.kind} allLabel={t.all} />
-          </div>
-        </section>
-      )}
-
       {others.length > 0 && (
-        <section className="section">
+        <section className="section section--paper">
           <div className="container">
             <h2 className="section-title" style={{ marginBottom: 40 }}>
               {t.more}
@@ -171,7 +168,6 @@ export default async function ProjectPage({ params }: Params) {
         title={t.similar}
         dict={dict}
         locale={locale}
-        services={services}
         formType={`project:${project.slug}`}
         whatsappHref={wa}
         phone={settings.phone}

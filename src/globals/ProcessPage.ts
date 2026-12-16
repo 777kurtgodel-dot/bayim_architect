@@ -6,7 +6,10 @@ import { revalidateGlobal } from '../hooks/revalidate'
 export const ProcessPage: GlobalConfig = {
   slug: 'process-page',
   label: 'Страница: Этапы работы',
-  admin: { group: 'Контент', description: 'Этапы также показываются на главной странице.' },
+  admin: {
+    group: 'Контент',
+    description: 'Раздел пока скрыт с сайта. Чтобы вернуть его в меню и на главную, включите «Показывать раздел на сайте».',
+  },
   access: { read: anyone, update: authenticated },
   hooks: { afterChange: [revalidateGlobal] },
   fields: [
@@ -16,6 +19,12 @@ export const ProcessPage: GlobalConfig = {
         {
           label: 'Содержание',
           fields: [
+            {
+              name: 'enabled',
+              label: 'Показывать раздел на сайте (меню, главная, страница «Этапы работы»)',
+              type: 'checkbox',
+              defaultValue: false,
+            },
             { name: 'title', label: 'Заголовок', type: 'text', required: true, localized: true },
             { name: 'lead', label: 'Вступление', type: 'textarea', localized: true },
             {

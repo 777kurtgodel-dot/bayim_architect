@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import React, { startTransition, useActionState, useEffect, useRef, useState } from 'react'
+import React, { startTransition, useActionState, useEffect, useRef } from 'react'
 import { submitLead, type LeadState } from '@/lib/leadAction'
 import type { Dictionary, Locale } from '@/lib/i18n'
 import { WhatsAppIcon } from './Icons'
@@ -9,9 +9,6 @@ import { WhatsAppIcon } from './Icons'
 type Props = {
   dict: Dictionary
   locale: Locale
-  services: { id: number; title: string }[]
-  defaultService?: number
-  allowFiles?: boolean
   formType?: string
   submitLabel?: string
   whatsappHref?: string
@@ -26,13 +23,8 @@ declare global {
   }
 }
 
-const MAX_FILES = 5
-const MAX_SIZE = 15 * 1024 * 1024
-
-export function LeadForm({ dict, locale, services, defaultService, allowFiles = true, formType = 'general', submitLabel, whatsappHref }: Props) {
+export function LeadForm({ dict, locale, formType = 'general', submitLabel, whatsappHref }: Props) {
   const [state, dispatch, pending] = useActionState<LeadState, FormData>(submitLead, null)
-  const [fileNames, setFileNames] = useState<string[]>([])
-  const [fileError, setFileError] = useState('')
   const startedAt = useRef(0)
   const tracked = useRef(false)
   const f = dict.form
@@ -61,17 +53,8 @@ export function LeadForm({ dict, locale, services, defaultService, allowFiles = 
     }
   }, [state, formType])
 
-  const onFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || [])
-    setFileNames(files.map((x) => x.name))
-    if (files.length > MAX_FILES) setFileError(f.tooManyFiles)
-    else if (files.some((x) => x.size > MAX_SIZE)) setFileError(f.fileTooBig)
-    else setFileError('')
-  }
-
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (fileError) return
     const fd = new FormData(e.currentTarget)
     const read = (k: string) => {
       try {
@@ -126,63 +109,10 @@ export function LeadForm({ dict, locale, services, defaultService, allowFiles = 
           <label htmlFor={id('phone')}>{f.phone} *</label>
           <input id={id('phone')} name="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="+996 ___ ___ ___" maxLength={40} />
         </div>
-        <div className="field">
-          <label htmlFor={id('service')}>{f.service}</label>
-          <select id={id('service')} name="service" defaultValue={defaultService ? String(defaultService) : ''}>
-            <option value="">{f.servicePlaceholder}</option>
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor={id('region')}>{f.region}</label>
-          <input id={id('region')} name="region" maxLength={200} />
-        </div>
-        <div className="field">
-          <label htmlFor={id('stage')}>{f.stage}</label>
-          <select id={id('stage')} name="stage" defaultValue="">
-            <option value="">{f.stagePlaceholder}</option>
-            {Object.entries(f.stages).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor={id('email')}>{f.email}</label>
-          <input id={id('email')} name="email" type="email" autoComplete="email" maxLength={120} />
-        </div>
         <div className="field field--wide">
           <label htmlFor={id('message')}>{f.message}</label>
-          <textarea id={id('message')} name="message" rows={4} maxLength={4000} />
+          <textarea id={id('message')} name="message" rows={3} maxLength={4000} />
         </div>
-        {allowFiles && (
-          <div className="field field--wide">
-            <label className="file-drop" htmlFor={id('files')}>
-              <span className="file-drop__icon" aria-hidden>
-                +
-              </span>
-              <span>
-                <b>{f.files}</b>
-                <small>{fileNames.length ? fileNames.join(', ') : f.filesHint}</small>
-              </span>
-            </label>
-            <input
-              id={id('files')}
-              className="visually-hidden"
-              type="file"
-              name="files"
-              multiple
-              accept="image/*,.pdf,.dwg,.dxf,.zip,.rar,.7z,.doc,.docx,.xls,.xlsx"
-              onChange={onFiles}
-            />
-            {fileError && <p className="form-error">{fileError}</p>}
-          </div>
-        )}
       </div>
 
       {state && !state.ok && (

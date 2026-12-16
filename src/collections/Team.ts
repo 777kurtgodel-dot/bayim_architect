@@ -9,7 +9,7 @@ export const Team: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Контент',
-    defaultColumns: ['name', 'position', 'experience', 'visible', 'order'],
+    defaultColumns: ['name', 'position', 'visible', 'order'],
     description:
       'Все специалисты показываются на странице «Специалисты». Первые четыре по порядку — ещё на главной и на странице «О компании».',
   },
@@ -35,12 +35,6 @@ export const Team: CollectionConfig = {
         description: 'Каждый пункт с новой строки, лучше 2–4 коротких пункта. На сайте показываются списком.',
         rows: 4,
       },
-    },
-    {
-      name: 'experience',
-      label: 'Опыт (например, «12 лет в проектировании»)',
-      type: 'text',
-      localized: true,
     },
     {
       name: 'bio',

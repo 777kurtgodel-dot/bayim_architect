@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope } from 'next/font/google'
+import { Montserrat } from 'next/font/google'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 import { Analytics } from '@/components/site/Analytics'
+import { ConsultWidget } from '@/components/site/ConsultWidget'
 import { Footer } from '@/components/site/Footer'
 import { Header } from '@/components/site/Header'
 import { PhoneIcon, WhatsAppIcon } from '@/components/site/Icons'
 import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
-import { getServices, getSettings, isPreview } from '@/lib/payload'
+import { getGlobal, getServices, getSettings, isPreview } from '@/lib/payload'
 import { SITE_URL, kyEnabled, mapPoint, mediaObj, safeHttpUrl, telHref, whatsappHref } from '@/lib/site'
 import '../styles.css'
 
-const font = Manrope({
+const font = Montserrat({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   weight: ['400', '500', '600', '700', '800'],
   variable: '--font-sans',
@@ -25,7 +26,7 @@ export async function generateStaticParams() {
   return [] // все страницы генерируются при первом посещении, сборке не нужна база данных
 }
 
-export const viewport: Viewport = { themeColor: '#004F42', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#1D473E', width: 'device-width', initialScale: 1 }
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params
@@ -45,7 +46,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale: raw } = await params
   if (!isLocale(raw)) notFound()
   const locale = raw as Locale
-  const [settings, services, preview] = await Promise.all([getSettings(locale), getServices(locale), isPreview()])
+  const [settings, services, preview, processPage] = await Promise.all([
+    getSettings(locale),
+    getServices(locale),
+    isPreview(),
+    getGlobal('process-page', locale),
+  ])
+  const showProcess = Boolean(processPage.enabled)
   // Кыргызская версия открывается, только если включена в «Настройках сайта → Языки»
   if (locale === 'ky' && !kyEnabled(settings)) notFound()
 
@@ -103,13 +110,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           logoUrl={logo}
           companyName={brand}
           showLangSwitch={kyEnabled(settings)}
+          showProcess={showProcess}
         />
         <main id="main">{children}</main>
-        <Footer locale={locale} dict={dict} settings={settings} services={services} logoUrl={logoLight} />
+        <Footer locale={locale} dict={dict} settings={settings} services={services} logoUrl={logoLight} showProcess={showProcess} />
 
-        <a className="wa-float" href={wa} target="_blank" rel="noreferrer" aria-label={dict.cta.whatsapp}>
-          <WhatsAppIcon size={30} />
-        </a>
+        <ConsultWidget dict={dict} whatsappHref={whatsappHref(settings, dict.consultWidget.message)} />
         <div className="mobile-bar">
           {tel ? (
             <a className="btn btn--ghost" href={tel}>

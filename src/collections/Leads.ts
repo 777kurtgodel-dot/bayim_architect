@@ -1,6 +1,6 @@
 import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 import { authenticated } from '../access'
-import { labelOf, leadStatuses, projectStages } from '../lib/leadOptions'
+import { labelOf, leadStatuses } from '../lib/leadOptions'
 import { notifyAboutLead } from '../lib/notify'
 
 /** Выгрузка заявок в CSV, который корректно открывается в Excel (UTF-8 с BOM, разделитель «;») */
@@ -23,12 +23,7 @@ async function exportCsv(req: PayloadRequest) {
     'Статус',
     'Имя',
     'Телефон',
-    'Email',
-    'Услуга',
-    'Регион',
-    'Стадия',
     'Описание задачи',
-    'Файлов',
     'Ответственный',
     'Заметки',
     'Форма',
@@ -44,12 +39,7 @@ async function exportCsv(req: PayloadRequest) {
     labelOf(leadStatuses, l.status),
     l.name,
     l.phone,
-    l.email,
-    typeof l.service === 'object' && l.service ? l.service.title : '',
-    l.region,
-    labelOf(projectStages, l.stage),
     l.message,
-    Array.isArray(l.files) ? l.files.length : 0,
     typeof l.assignee === 'object' && l.assignee ? l.assignee.name : '',
     l.notes,
     l.meta?.formType,
@@ -72,8 +62,8 @@ export const Leads: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     group: 'Заявки',
-    defaultColumns: ['createdAt', 'name', 'phone', 'service', 'status', 'region'],
-    listSearchableFields: ['name', 'phone', 'email', 'message', 'region'],
+    defaultColumns: ['createdAt', 'name', 'phone', 'message', 'status'],
+    listSearchableFields: ['name', 'phone', 'message'],
     description: 'Обращения с сайта. Меняйте статус по мере работы — на главной странице админки видна воронка.',
     components: {
       beforeListTable: ['/components/admin/ExportLeadsButton#ExportLeadsButton'],
@@ -128,27 +118,11 @@ export const Leads: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'name', label: 'Имя', type: 'text', required: true },
+        { name: 'name', label: 'ФИО', type: 'text', required: true },
         { name: 'phone', label: 'Телефон / WhatsApp', type: 'text', required: true },
-        { name: 'email', label: 'Email', type: 'email' },
       ],
     },
-    {
-      type: 'row',
-      fields: [
-        { name: 'service', label: 'Услуга', type: 'relationship', relationTo: 'services' },
-        { name: 'region', label: 'Регион / населённый пункт', type: 'text' },
-        { name: 'stage', label: 'Стадия проекта', type: 'select', options: projectStages },
-      ],
-    },
-    { name: 'message', label: 'Описание задачи', type: 'textarea' },
-    {
-      name: 'files',
-      label: 'Приложенные файлы',
-      type: 'upload',
-      relationTo: 'lead-files',
-      hasMany: true,
-    },
+    { name: 'message', label: 'Задача', type: 'textarea' },
     {
       name: 'notes',
       label: 'Заметки менеджера',

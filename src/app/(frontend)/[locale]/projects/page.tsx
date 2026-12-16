@@ -41,7 +41,6 @@ export default async function ProjectsPage({ params }: Params) {
         title={dict.projects.similar}
         dict={dict}
         locale={locale}
-        services={services}
         formType="projects"
         whatsappHref={whatsappHref(settings)}
         phone={settings.phone}

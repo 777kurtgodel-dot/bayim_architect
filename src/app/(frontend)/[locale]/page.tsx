@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import React from 'react'
-import { CtaSection, FaqList, ProjectCard, SectionHead, ServiceCard, Steps, Testimonials } from '@/components/site/Blocks'
+import { CtaSection, ProjectCard, SectionHead, ServiceCard, Steps, Testimonials } from '@/components/site/Blocks'
 import { WhatsAppIcon } from '@/components/site/Icons'
 import { Img } from '@/components/site/Img'
 import { SpecialistsSection } from '@/components/site/Specialists'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getFaq, getGlobal, getProjects, getServices, getSettings, getTeam, getTestimonials } from '@/lib/payload'
+import { getGlobal, getProjects, getServices, getSettings, getTeam, getTestimonials } from '@/lib/payload'
 import { buildMetadata, telHref, whatsappHref } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale }> }
@@ -26,14 +26,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function HomePage({ params }: Params) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [settings, home, services, projects, process, testimonials, faq, team] = await Promise.all([
+  const [settings, home, services, projects, process, testimonials, team] = await Promise.all([
     getSettings(locale),
     getGlobal('home-page', locale),
     getServices(locale),
     getProjects(locale),
     getGlobal('process-page', locale),
     getTestimonials(locale),
-    getFaq(locale, true),
     getTeam(locale),
   ])
   const show = home.sections || {}
@@ -53,11 +52,8 @@ export default async function HomePage({ params }: Params) {
             <h1 className="hero__title">{home.hero?.title}</h1>
             {home.hero?.subtitle && <p className="hero__subtitle">{home.hero.subtitle}</p>}
             <div className="hero__actions">
-              <a href={wa} className="btn btn--primary btn--lg" target="_blank" rel="noreferrer">
+              <a href={wa} className="btn btn--primary btn--lg btn--wide" target="_blank" rel="noreferrer">
                 <WhatsAppIcon size={18} /> {dict.cta.discuss}
-              </a>
-              <a href="#request" className="btn btn--ghost btn--lg">
-                {dict.cta.consult}
               </a>
             </div>
             {home.hero?.badges && home.hero.badges.length > 0 && (
@@ -103,7 +99,7 @@ export default async function HomePage({ params }: Params) {
       )}
 
       {show.services !== false && homeServices.length > 0 && (
-        <section className="section">
+        <section className="section section--glow">
           <div className="container">
             <SectionHead
               eyebrow={dict.nav.services}
@@ -158,7 +154,7 @@ export default async function HomePage({ params }: Params) {
         />
       )}
 
-      {show.process !== false && process.steps && process.steps.length > 0 && (
+      {show.process !== false && process.enabled && process.steps && process.steps.length > 0 && (
         <section className="section">
           <div className="container">
             <SectionHead
@@ -181,21 +177,11 @@ export default async function HomePage({ params }: Params) {
         </section>
       )}
 
-      {show.faq !== false && faq.length > 0 && (
-        <section className="section">
-          <div className="container container--narrow">
-            <SectionHead title={dict.home.faq} link={{ href: `/${locale}/faq`, label: dict.cta.allFaq }} />
-            <FaqList items={faq} />
-          </div>
-        </section>
-      )}
-
       <CtaSection
         title={home.ctaTitle || dict.cta.consult}
         text={home.ctaText}
         dict={dict}
         locale={locale}
-        services={services}
         formType="home"
         whatsappHref={wa}
         phone={settings.phone}

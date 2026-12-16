@@ -60,7 +60,6 @@ export const getProjects = cache(async (locale: Locale) => {
       slug: true,
       excerpt: true,
       cover: true,
-      status: true,
       projectType: true,
       services: true,
       location: true,
@@ -132,20 +131,6 @@ export const getTestimonials = cache(async (locale: Locale) => {
     overrideAccess: false,
     pagination: false,
     where: { visible: { equals: true } },
-  })
-  return res.docs
-})
-
-export const getFaq = cache(async (locale: Locale, onlyHome = false) => {
-  const payload = await getPayloadClient()
-  const res = await payload.find({
-    collection: 'faq',
-    locale,
-    limit: 300,
-    sort: 'order',
-    overrideAccess: false,
-    pagination: false,
-    where: onlyHome ? { showOnHome: { equals: true } } : undefined,
   })
   return res.docs
 })

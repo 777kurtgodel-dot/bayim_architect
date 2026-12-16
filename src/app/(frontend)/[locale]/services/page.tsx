@@ -20,7 +20,7 @@ export default async function ServicesPage({ params }: Params) {
   return (
     <>
       <PageHero eyebrow={settings.companyName || undefined} title={dict.services.title} lead={dict.services.lead} />
-      <section className="section section--tight">
+      <section className="section section--tight section--glow">
         <div className="container">
           <div className="services-grid">
             {services.map((s, i) => (
@@ -33,7 +33,6 @@ export default async function ServicesPage({ params }: Params) {
         title={dict.cta.consult}
         dict={dict}
         locale={locale}
-        services={services}
         formType="services"
         whatsappHref={whatsappHref(settings)}
         phone={settings.phone}

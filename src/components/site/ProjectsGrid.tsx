@@ -13,14 +13,12 @@ type Props = {
   locale: Locale
 }
 
-/** Портфолио с фильтром по типу объекта, услуге и статусу (без перезагрузки страницы) */
+/** Портфолио с фильтром по типу объекта и услуге (без перезагрузки страницы) */
 export function ProjectsGrid({ projects, types, services, dict, locale }: Props) {
   const [type, setType] = useState<number | 'all'>('all')
   const [service, setService] = useState<number | 'all'>('all')
-  const [status, setStatus] = useState<string>('all')
 
   const usedTypes = types.filter((t) => projects.some((p) => (typeof p.projectType === 'object' ? p.projectType?.id : p.projectType) === t.id))
-  const usedStatuses = Object.keys(dict.projects.status).filter((s) => projects.some((p) => p.status === s))
   const usedServices = services.filter((s) =>
     projects.some((p) => (p.services || []).some((ps) => (typeof ps === 'object' ? ps.id : ps) === s.id)),
   )
@@ -30,9 +28,9 @@ export function ProjectsGrid({ projects, types, services, dict, locale }: Props)
       projects.filter((p) => {
         const pt = typeof p.projectType === 'object' ? p.projectType?.id : p.projectType
         const ps = (p.services || []).map((x) => (typeof x === 'object' ? x.id : x))
-        return (type === 'all' || pt === type) && (service === 'all' || ps.includes(service)) && (status === 'all' || p.status === status)
+        return (type === 'all' || pt === type) && (service === 'all' || ps.includes(service))
       }),
-    [projects, type, service, status],
+    [projects, type, service],
   )
 
   return (
@@ -57,16 +55,6 @@ export function ProjectsGrid({ projects, types, services, dict, locale }: Props)
               {usedServices.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.shortTitle || s.title}
-                </option>
-              ))}
-            </select>
-          )}
-          {usedStatuses.length > 1 && (
-            <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label={dict.projects.statusLabel}>
-              <option value="all">{dict.projects.statusLabel}: {dict.projects.all.toLowerCase()}</option>
-              {usedStatuses.map((s) => (
-                <option key={s} value={s}>
-                  {dict.projects.status[s as keyof typeof dict.projects.status]}
                 </option>
               ))}
             </select>

@@ -15,9 +15,10 @@ type Props = {
   logoUrl: string
   companyName: string
   showLangSwitch: boolean
+  showProcess: boolean
 }
 
-export function Header({ locale, dict, phone, telHref, whatsappHref, logoUrl, companyName, showLangSwitch }: Props) {
+export function Header({ locale, dict, phone, telHref, whatsappHref, logoUrl, companyName, showLangSwitch, showProcess }: Props) {
   const pathname = usePathname() || `/${locale}`
   // Меню открыто только на той странице, где его открыли: при переходе по ссылке оно закрывается само
   const [openOn, setOpenOn] = useState<string | null>(null)
@@ -38,16 +39,15 @@ export function Header({ locale, dict, phone, telHref, whatsappHref, logoUrl, co
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const nav = [
+  // «Этапы работы» показываются, только если раздел включён в админке
+  const nav: [string, string][] = [
     ['/services', dict.nav.services],
     ['/projects', dict.nav.projects],
     ['/about', dict.nav.about],
-    ['/process', dict.nav.process],
-    ['/faq', dict.nav.faq],
+    ['/specialists', dict.nav.specialists],
+    ...(showProcess ? ([['/process', dict.nav.process]] as [string, string][]) : []),
     ['/contacts', dict.nav.contacts],
-  ] as const
-  // В мобильном меню места больше: «Специалисты» идут сразу после «О компании»
-  const mobileNav = [...nav.slice(0, 3), ['/specialists', dict.nav.specialists] as const, ...nav.slice(3)]
+  ]
 
   const switchTo = (l: Locale) => pathname.replace(/^\/(ru|ky)(?=\/|$)/, `/${l}`)
   const isActive = (href: string) => pathname === `/${locale}${href}` || pathname.startsWith(`/${locale}${href}/`)
@@ -103,7 +103,7 @@ export function Header({ locale, dict, phone, telHref, whatsappHref, logoUrl, co
 
       <div className="mobile-menu" id="mobile-menu" hidden={!open}>
         <nav aria-label={dict.menu}>
-          {mobileNav.map(([href, label]) => (
+          {nav.map(([href, label]) => (
             <Link key={href} href={`/${locale}${href}`} onClick={() => setOpenOn(null)}>
               {label}
             </Link>

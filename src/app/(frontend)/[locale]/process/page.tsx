@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import React from 'react'
 import { CtaSection, PageHero, Steps } from '@/components/site/Blocks'
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { getGlobal, getServices, getSettings } from '@/lib/payload'
+import { getGlobal, getSettings } from '@/lib/payload'
 import { buildMetadata, telHref, whatsappHref } from '@/lib/site'
 
 type Params = { params: Promise<{ locale: Locale }> }
@@ -16,7 +17,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function ProcessPage({ params }: Params) {
   const { locale } = await params
   const dict = getDictionary(locale)
-  const [settings, services, page] = await Promise.all([getSettings(locale), getServices(locale), getGlobal('process-page', locale)])
+  const [settings, page] = await Promise.all([getSettings(locale), getGlobal('process-page', locale)])
+  // Раздел скрыт, пока в админке не включено «Показывать раздел на сайте»
+  if (!page.enabled) notFound()
   return (
     <>
       <PageHero eyebrow={dict.nav.process} title={page.title || dict.nav.process} lead={page.lead} />
@@ -30,7 +33,6 @@ export default async function ProcessPage({ params }: Params) {
         title={dict.cta.discuss}
         dict={dict}
         locale={locale}
-        services={services}
         formType="process"
         whatsappHref={whatsappHref(settings)}
         phone={settings.phone}

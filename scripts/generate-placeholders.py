@@ -12,11 +12,12 @@ from PIL import Image, ImageDraw, ImageFont
 OUT = Path(__file__).resolve().parent.parent / 'src' / 'seed' / 'images'
 OUT.mkdir(parents=True, exist_ok=True)
 
-GREEN = (0, 79, 66)
-GREEN_DARK = (0, 56, 47)
-GOLD = (184, 150, 90)
-PAPER = (244, 240, 231)
-PAPER2 = (236, 232, 221)
+# Палитра коммерческого предложения: холодный светлый фон, глубокий зелёный и изумрудный акцент
+GREEN = (29, 71, 62)
+GREEN_DARK = (22, 58, 51)
+GOLD = (62, 176, 140)  # акцент (раньше был золотой)
+PAPER = (240, 243, 242)
+PAPER2 = (232, 236, 234)
 WHITE = (255, 255, 255)
 
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -121,10 +122,10 @@ def stamp(c, title, sub, w, h, color):
 def facade(name, seed, dark=False, pitched=False, floors=2, w=1600, h=1200):
     rnd = random.Random(seed)
     if dark:
-        c = Canvas(w, h, GREEN, (232, 238, 235), GOLD, grid=(10, 92, 79))
+        c = Canvas(w, h, GREEN, (232, 238, 235), GOLD, grid=(40, 88, 78))
         soft = (150, 190, 178)
     else:
-        c = Canvas(w, h, PAPER, GREEN, GOLD, grid=(231, 226, 214))
+        c = Canvas(w, h, PAPER, GREEN, GOLD, grid=(225, 231, 229))
         soft = (140, 170, 160)
     ground = h * 0.74
     fh = h * (0.2 if floors == 1 else 0.17 if floors == 2 else 0.135)
@@ -190,9 +191,9 @@ def facade(name, seed, dark=False, pitched=False, floors=2, w=1600, h=1200):
 def plan(name, seed, dark=False, w=1600, h=1200):
     rnd = random.Random(seed)
     if dark:
-        c = Canvas(w, h, GREEN, (232, 238, 235), GOLD, grid=(10, 92, 79))
+        c = Canvas(w, h, GREEN, (232, 238, 235), GOLD, grid=(40, 88, 78))
     else:
-        c = Canvas(w, h, PAPER2, GREEN, GOLD, grid=(226, 221, 208))
+        c = Canvas(w, h, PAPER2, GREEN, GOLD, grid=(219, 226, 223))
     x0, y0, x1, y1 = 220, 170, w - 260, h - 210
     wall = 10
     c.rect(x0, y0, x1, y1, width=wall)
@@ -278,9 +279,9 @@ def massing(name, seed, w=1600, h=1200):
     c.poly([iso(-280, -230, 0), iso(L + 220, -230, 0), iso(L + 220, D + 230, 0), iso(-280, D + 230, 0)], width=1.5, fill=(226, 234, 230))
     for t in back:
         tree_at(*t)
-    box(-120, -40, 0, L, D, H1, (250, 248, 243), (205, 220, 214), (180, 202, 194))
-    box(-120 + L * 0.35, -40, H1, L * 0.65, D * 0.8, H2, (250, 248, 243), (205, 220, 214), (180, 202, 194))
-    box(-230, D * 0.45, 0, 110, D * 0.75, H1 * 0.7, (241, 232, 214), (222, 205, 172), (204, 182, 140))
+    box(-120, -40, 0, L, D, H1, (249, 251, 250), (205, 220, 214), (180, 202, 194))
+    box(-120 + L * 0.35, -40, H1, L * 0.65, D * 0.8, H2, (249, 251, 250), (205, 220, 214), (180, 202, 194))
+    box(-230, D * 0.45, 0, 110, D * 0.75, H1 * 0.7, (214, 238, 229), (174, 219, 202), (138, 198, 175))
     n = 4
     for i in range(n):
         win_y(-120 + 24 + i * (L - 30) / n + 12, -40 + D, 30, (L - 30) / n - 30, H1 - 70)
